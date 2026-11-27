@@ -51,12 +51,13 @@ El RTL **no se modifica** (forma parte del DUT a verificar). Las desviaciones re
 - [x] Completar `dv/testbench/environment.sv`: instancia de `i2c_agent`, propagación de `cfg_i2c` y recuperación de `dut_vif` en `connect_phase`.
 - [x] Completar `dv/testbench/agents/i2c_agent/agent_i2c.sv`: instancia de `i2c_driver`, `i2c_monitor`, `uvm_sequencer #(i2c_basic_tr)` y conexión `seq_item_port` ↔ `seq_item_export`.
 - [x] Crear `dv/testbench/agents/i2c_agent/cfg_i2c.sv` (incluyendo `bit dut_inverted_rw = 0;` y `bit continue_on_nack = 1;`) y dejar `driver_i2c.sv` y `monitor_i2c.sv` como esqueletos compilables sin errores.
-- [ ] **Verificación en Rocky Linux (usuario):** ejecutar `./compile.sh test_dummy` y comprobar compilación limpia (`PASS`) y ondas base en `simvision waves.shm`.
+- [x] **Verificación en Rocky Linux (usuario):** ejecutar `./compile.sh test_dummy` y comprobar compilación limpia (`PASS`) y ondas base en `simvision waves.shm`.
 
 ### Fase 2: Implementación física de `driver_i2c` y `monitor_i2c`
-- [ ] Actualizar `dv/testbench/agents/i2c_agent/transaction_i2c.sv` a campos sin signo (`bit [6:0]`, `bit [7:0]`), registro de ACKs (`ack1`, `ack2`, `ack3`) y `convert2string()`.
-- [ ] Implementar en `dv/testbench/agents/i2c_agent/driver_i2c.sv` las primitivas físicas I2C UM10204 (`set_start`, `set_byte`, `get_byte`, `get_ack`, `set_ack`, `set_stop`) y la trama fija de 3 bytes con control *open-drain*, soporte de `cfg.dut_inverted_rw` y registro/reporte de NACK sin abortar.
-- [ ] Implementar en `dv/testbench/agents/i2c_agent/monitor_i2c.sv` la captura pasiva en `fork ... join_none` (detección de `START`/`STOP`, muestreo en `posedge sclk` de los 3 bytes y ACKs, publicación en `uvm_analysis_port`).
+- [x] Completar `dv/testbench/agents/i2c_agent/cfg_i2c.sv` con parámetros de temporización I2C (Standard-mode 100 kHz por defecto con semiperiodo de 5 µs y preset Fast-mode 400 kHz), `is_active = UVM_ACTIVE`, `slave_addr = 7'h01`, `dut_inverted_rw = 0` y `continue_on_nack = 1`.
+- [x] Actualizar `dv/testbench/agents/i2c_agent/transaction_i2c.sv` a campos sin signo (`bit [6:0] slave_addr`, `bit [7:0] reg_addr`, `bit [7:0] data`, `bit read`), registro de ACKs (`ack1`, `ack2`, `ack3`) y `convert2string()`.
+- [x] Implementar en `dv/testbench/agents/i2c_agent/driver_i2c.sv` el bucle `run_phase` (`fork ... join_none`), las primitivas físicas I2C UM10204 (`set_start`, `set_byte`, `get_byte`, `get_ack`, `set_ack`, `set_stop`) y la trama fija de 3 bytes con control *open-drain*, soporte de `cfg.dut_inverted_rw` y registro/reporte de NACK sin abortar.
+- [x] Implementar en `dv/testbench/agents/i2c_agent/monitor_i2c.sv` la captura pasiva en `fork ... join_none` (detección de `START`/`STOP` con guarda de timeout, muestreo en `posedge sclk` de los 3 bytes y ACKs, publicación en `uvm_analysis_port`).
 - [ ] **Verificación en Rocky Linux (usuario):** compilar sin errores y comprobar estabilidad en simulación.
 
 ### Fase 3: Secuencias básicas de escritura/lectura y comprobación en SimVision
